@@ -38,7 +38,7 @@ FCTS approcximates the gradient operations in the heat equation with finite diff
 
 $$
 \begin{aligned}
-u_t &= \frac{u(t+dt)-u(t)}{dt} \\
+u_t &= \frac{u(t+dt)-u(t)}{dt} \\\\
 u_{xx} &= \frac{u(t+dt)-2u(t)+u(t-dt)}{dt}
 \end{aligned}
 $$
@@ -90,17 +90,17 @@ $$
 Where A is the rod's cross section. It is also known that the energy stored in a segment of the rod caused by a temperature increase \Delta T is:
 
 $$
-Q = mc \Delta T = \rho V c \Delta T = \rho A \Delta x c\Delta T \\
+Q = mc \Delta T = \rho V c \Delta T = \rho A \Delta x c\Delta T \\\\
 \Delta E = \rho c A\Delta x \Delta T
 $$
 
 So equating the two and taking the limit on t and x produce:
 
 $$
-\rho c A \Delta x \Delta T = q(x, t)A\Delta t - q(x +\Delta x, t) A\Delta t \hspace{1cm} (: \Delta x \Delta t) \\
-\rho c T_t = -q_x\\
-\rho c T_t = -k T_{xx}\\
-T_t = -\alpha T_{xx}\\
+\rho c A \Delta x \Delta T = q(x, t)A\Delta t - q(x +\Delta x, t) A\Delta t \hspace{1cm} (: \Delta x \Delta t) \\\\
+\rho c T_t = -q_x\\\\
+\rho c T_t = -k T_{xx}\\\\
+T_t = -\alpha T_{xx}\\\\
 $$
 
 
