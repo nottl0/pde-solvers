@@ -136,7 +136,7 @@ def train_loop(config):
     return params
 
 # Decorator that loads the config
-@hydra.main(version_base=None, config_path="configs", config_name="config")
+@hydra.main(version_base=None, config_path="../configs", config_name="config")
 def main(config):
     params = train_loop(config)
     x = jnp.linspace(0, 1, 200)
@@ -152,7 +152,7 @@ def main(config):
         ax.plot(x, u_true, "k-", lw=1)
         ax.plot(x, u_pred, "--", label=f"t={t0}")
     ax.legend()
-    fig.savefig("ftcs_solution.png", dpi=300, bbox_inches="tight")
+    fig.savefig("../assets/ftcs_solution_nn.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
  
 if __name__ == "__main__":

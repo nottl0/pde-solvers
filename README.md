@@ -1,12 +1,13 @@
 ### 1D Heat equation: 
 
-```math
+$$
 u_t = \alpha \nabla^2 u
-```
+$$
+
 $$
 \alpha = \frac{k}{\rho c}
 $$
-where $$\alpha$$ thermal diffusivity is proportional to thermal conductivity (ability to conduct heat), and inversely proportional to the material density and specific heat capacity (ability to store heat).
+where $\alpha$ thermal diffusivity is proportional to thermal conductivity (ability to conduct heat), and inversely proportional to the material density and specific heat capacity (ability to store heat).
 
 The rate of change (time derivative) of temperature is proportional to how different the temperature at a given point is from its neighbor average. Hills sink, bowls fill, and everything relaxes toward the Laplace (equilibrium) solution. Meaning that if a point has hot neighbors its going to heat up, and conversely if the neighborhood of a point is cold, its going to cool down.
 
