@@ -120,7 +120,5 @@ Jax Training Cookbook
 #### Next:
 
 - Optimise 1d solver with jax (for loops)
-- Implement Runge Kutta 
-- Implement Crank Nickelson / Backward Euler
-
-- 2d incompressible flow 
+- Better visualization
+- Explicit differences in nn vs fcts

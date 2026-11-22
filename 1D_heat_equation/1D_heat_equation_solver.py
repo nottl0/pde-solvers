@@ -79,7 +79,7 @@ def main():
         ax.plot(x, u_true, "k-", lw=1)
         ax.plot(x, u_pred, "--", label=f"t={t0}")
     ax.legend()
-    fig.savefig("../assets/ftcs_solution.png", dpi=300, bbox_inches="tight")
+    fig.savefig("../assets/1D/ftcs_solution.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
  
  

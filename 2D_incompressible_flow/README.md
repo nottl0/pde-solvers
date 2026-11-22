@@ -31,15 +31,17 @@ Analytical
 - Simplified solutions for specific flow configurations
 
 Numerical
-- Explicit
-  - Forward Euler + Finite Differences
-  - Runge–Kutta (RK2, RK4)
-  - Projection method (pressure correction)
-- Implicit
-  - Backward Euler
-  - Crank–Nicolson
-- Pressure–velocity coupling
-  - Projection methods
-  - SIMPLE
-  - PISO
+  - Explicit
+    - Forward Euler + Finite Differences
+    - Runge–Kutta (RK2, RK4)
+    - Projection method (pressure correction)
+  - Implicit
+    - Backward Euler
+    - Crank–Nicolson
+  - Pressure–velocity coupling
+    - Projection methods
+    - SIMPLE
+    - PISO
        
+Sample flow:
+  - Taylor-Green Vortex (https://en.wikipedia.org/wiki/Taylor%E2%80%93Green_vortex)
