@@ -1,13 +1,10 @@
 ### 1D Heat equation: 
 
 $$
-u_t = \alpha \nabla^2 u
+u_t = \alpha \nabla^2 u\\
 $$
 
-$$
-\alpha = \frac{k}{\rho c}
-$$
-where $\alpha$ thermal diffusivity is proportional to thermal conductivity (ability to conduct heat), and inversely proportional to the material density and specific heat capacity (ability to store heat).
+$\alpha = \frac{k}{\rho c}$ where $\alpha$ thermal diffusivity is proportional to thermal conductivity (ability to conduct heat), and inversely proportional to the material density and specific heat capacity (ability to store heat).
 
 The rate of change (time derivative) of temperature is proportional to how different the temperature at a given point is from its neighbor average. Hills sink, bowls fill, and everything relaxes toward the Laplace (equilibrium) solution. Meaning that if a point has hot neighbors its going to heat up, and conversely if the neighborhood of a point is cold, its going to cool down.
 
@@ -50,8 +47,8 @@ $$
 u_t = \alpha \nabla^2 u\\\\
 u_t = \frac{u(t+dt)-u(t)}{dt}\\\\
 u_{xx} = \frac{u(x+dx)-2u(x)+u(x-dx)}{dx}\\\\
-\frac{u(t+dt)-u(t)}{dt} = \alpha \times \frac{u(x+dx)-2u(x)+u(x-dx)}{dx}\\\\
-u(t+dt) = u(t) + dt \times \alpha \times \frac{u(x+dx)-2u(x)+u(x-dx)}{dx}
+\frac{u(t+dt)-u(t)}{dt} = \alpha \frac{u(x+dx)-2u(x)+u(x-dx)}{dx}\\\\
+u(t+dt) = u(t) + =\alpha dt \frac{u(x+dx)-2u(x)+u(x-dx)}{dx}
 \end{aligned}
 $$
 
@@ -67,9 +64,9 @@ $$
 \begin{aligned}
 L = w_{ic} L_{ic} + w_{bc} L_{bc} + w_{residual} L_{residual} \\\\
 L_{ic} = \sum^{N}_{i=0}[\hat{u}(x_i, t=0) - u(x_i, t=0)]^2\\\\
-L_{bc} = \sum^{N}_{i=0}[\hat{u}(x = 1, t_i) - u(x = 1, t_i)]^2\\\\
+L_{bc} = \sum^{N}_{i=0}[\hat{u} (x = 1, t_i) - u(x = 1, t_i)]^2\\\\
 L_{bc} = \sum^{N}_{i=0}[\hat{u}(x = 0, t_i) - u(x = 0, t_i)]^2\\\\
-L_{residual} = \sum^{N}_{i=0}[\hat{u(x_i, x_i)}_t - alpha * \hat{u(x_i, t_i)}_{xx}]^2\\\\
+L_{residual} = \sum^{N}_{i=0}[\hat{u}(x_i, x_i)_t - alpha * \hat{u}(x_i, t_i)_{xx}]^2\\\\
 \end{aligned}
 $$
 
@@ -87,20 +84,24 @@ $$
 q(x, t)A\Delta t - q(x +\Delta x, t) A\Delta t
 $$
 
-Where A is the rod's cross section. It is also known that the energy stored in a segment of the rod caused by a temperature increase \Delta T is:
+Where A is the rod's cross section. It is also known that the energy stored in a segment of the rod caused by a temperature increase $\Delta T$ is:
 
 $$
+\begin{aligned}
 Q = mc \Delta T = \rho V c \Delta T = \rho A \Delta x c\Delta T \\\\
 \Delta E = \rho c A\Delta x \Delta T
+\end{aligned}
 $$
 
 So equating the two and taking the limit on t and x produce:
 
 $$
-\rho c A \Delta x \Delta T = q(x, t)A\Delta t - q(x +\Delta x, t) A\Delta t \hspace{1cm} (: \Delta x \Delta t) \\\\
+\begin{aligned}
+\rho c A \Delta x \Delta T = q(x, t)A\Delta t - q(x +\Delta x, t) A\Delta t \hspace{1cm} (:\Delta x \Delta t) \\\\
 \rho c T_t = -q_x\\\\
 \rho c T_t = -k T_{xx}\\\\
 T_t = -\alpha T_{xx}\\\\
+\end{aligned}
 $$
 
 
