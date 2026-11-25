@@ -12,7 +12,7 @@ The equation above conveys that the divergence of the velocity field $\textbf{u}
 ### The Navier Stokes equation: 
 $$
 \begin{aligned}
-\textbf{u}_t + (\textbf{u} \cdot \nabla) \textbf{u} = -\frac{1}{\rho}\nabla p + v \Delta^2 \textbf{u} + \textbf{f}
+\textbf{u}_t + (\textbf{u} \cdot \nabla) \textbf{u} = -\frac{1}{\rho}\nabla p + v \nabla^2 \textbf{u} + \textbf{f}
 \end{aligned}
 $$
 
@@ -22,7 +22,9 @@ The equation is F = ma for a unit volume of fluid (in 2d: $dV =dxdy$), $\frac{F}
 
 ### The goal
 
-We want to be able to identify the pressure and flow at each position (x, y) and time t, knowing only the initial conditions: flow (u, v) at each position (x, y) at time $t=0$; and boundary conditions flow (u, v) at all times t for the edges of the spatial domain (inlet, outlet and walls (u=v=0 at the walls because of no-slip condition)). 
+We want to be able to identify the pressure and flow at each position (x, y) and time t, knowing only the initial conditions: flow (u, v) at each position (x, y) at time $t=0$; and boundary conditions flow (u, v) at all times t for the edges of the spatial domain (for example inlet, outlet and walls (u=v=0 at the walls because of no-slip condition)). 
+
+NB! The specific case of Taylor-Green flow is periodic, so the boundary conditions is the periodicity of the flow u.
 
 ### Methods of solving 2D incompressible flow equations:
 
@@ -44,4 +46,5 @@ Numerical
     - PISO
        
 Sample flow:
-  - Taylor-Green Vortex (https://en.wikipedia.org/wiki/Taylor%E2%80%93Green_vortex)
+  - Taylor-Green Vortex (https://en.wikipedia.org/wiki/Taylor%E2%80%93Green_vortex; https://www.bohrium.com/en/sciencepedia/feynman/keyword/taylor%E2%80%93green_vortex)
+

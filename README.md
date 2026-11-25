@@ -31,16 +31,16 @@ With the problems that we are trying to solve using the heat equation we often k
 
 ### Forward Time Centered Space:
 
-FCTS approcximates the gradient operations in the heat equation with finite differences. Using 
+FTCS approcximates the gradient operations in the heat equation with finite differences. Using 
 
 $$
 \begin{aligned}
 u_t &= \frac{u(t+dt)-u(t)}{dt} \\\\
-u_{xx} &= \frac{u(t+dt)-2u(t)+u(t-dt)}{dt}
+u_{xx} &= \frac{u(x+dx)-2u(x)+u(x-dx)}{dx}
 \end{aligned}
 $$
    
-We can derive the update rule by combining the equations for $u_t$ and $u_{xx}$ with the heat equation to get the update rule of FCTS: 
+We can derive the update rule by combining the equations for $u_t$ and $u_{xx}$ with the heat equation to get the update rule of FTCS: 
 
 $$
 \begin{aligned}
@@ -122,4 +122,4 @@ Jax Training Cookbook
 
 - Optimise 1d solver with jax (for loops)
 - Better visualization
-- Explicit differences in nn vs fcts
+- Explicit differences in nn vs ftcs

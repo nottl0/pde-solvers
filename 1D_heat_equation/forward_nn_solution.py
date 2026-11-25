@@ -21,9 +21,9 @@ def get_dataset(key, config):
             # collocation
             "x_f":  jax.random.uniform(next(key), (n,)),                         
             "t_f":  jax.random.uniform(next(key), (n,), maxval=config.t_max),
-            # initial condition for x at t=0
+            # sample x at t=0 to enforce IC
             "x_ic": jax.random.uniform(next(key), (n,)),                     
-            # x = 0 and x = 1  at all t  
+            # sample t at x = 0 and x = 1 to enforce BC
             "t_b":  jax.random.uniform(next(key), (n,), maxval=config.t_max),
         }
 
@@ -93,6 +93,7 @@ def loss_fn(params, batch, alpha, w):
     u_b1 = v(u_net, (None, None, 0))(params, 1.0, batch["t_b"])
     l_pde = jnp.mean(r**2)
     l_ic = jnp.mean((u_ic - jnp.sin(jnp.pi * batch["x_ic"]))**2)
+    # u at x = 0 and x = 1 should be 0
     l_bc = jnp.mean(u_b0**2) + jnp.mean(u_b1**2)
     total = w["pde"] * l_pde + w["ic"] * l_ic + w["bc"] * l_bc
     return total, {"pde": l_pde, "ic": l_ic, "bc": l_bc}
