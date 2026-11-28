@@ -4,6 +4,9 @@ import matplotlib.pyplot as plt
 
 ### TODO: optimize the for loop w jit (maybe other things too)
 
+def exact(x, t, alpha):
+    return jnp.exp(-alpha * jnp.pi**2 * t) * jnp.sin(jnp.pi * x)
+
 # One way to compute laplacian is using direct differences of neighboring components 
 # Another way (used here) is to multiply matrix L by vector u
 # Where L contains positive and negative integers which when dot producted with u
@@ -34,9 +37,6 @@ def ftcs_solver(dx, initial_cond, dt, alpha, T):
         u = u.at[-1].set(initial_cond[-1])
 
     return u
-
-def exact(x, t, alpha):
-    return jnp.exp(-alpha * jnp.pi**2 * t) * jnp.sin(jnp.pi * x)
 
 def main():
     # Number of intervals in space
