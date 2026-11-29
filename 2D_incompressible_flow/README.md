@@ -26,6 +26,10 @@ We want to be able to identify the pressure and flow at each position (x, y) and
 
 NB! The specific case of Taylor-Green flow is periodic, so the boundary conditions is the periodicity of the flow u.
 
+### Reformulating the flow with vorticity and streamfunction
+
+TODO
+
 ### Methods of solving 2D incompressible flow equations:
 
 Analytical

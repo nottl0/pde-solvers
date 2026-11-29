@@ -22,9 +22,16 @@ def exact_u(x, y, t, nu):
 
 ################### Numerical Solution #########################
 
-# Function that uses FFT to obtain \psi from \omega
-def fft():
-    return 
+# Function that uses FFT to obtain \psi from \omega using 
+# \nabla^2 \psi = - w
+def fft(omega, dx):
+    n = omega.shape[0]
+    k = 2 * jnp.pi * jnp.fft.fftfreq(n, d=dx)
+    KX, KY = jnp.meshgrid(k, k)
+    # avoid 0/0
+    K2 = (KX**2 + KY**2).at[0, 0].set(1.0)
+    psi_hat = (jnp.fft.fft2(omega) / K2).at[0, 0].set(0.0)
+    return jnp.fft.ifft2(psi_hat).real
 
 # Estimate partial derivative as a finite difference
 # Central space estimation so f_{x+1} = (f_{x+1}-f{x-1})/2*dx
@@ -49,25 +56,31 @@ def laplacian_2d(omega, L):
 
 # w_t + \textbf{u} \cdot \nabla w = \nu \nabla^2 w
 # w_t = - [u, v]^T \cdot [dw/dx, dw/dy]^T + \nu [d^2w/dx^2, d^2w/dy^2]^T
+# Here u,v and w are [n, n] in shape
 def solver(omega, dx, dt, nt, nx, nu):
-    
+    # laplacian matrix
+    L = laplacian_1d_periodic(nx, dx)
     for _ in nt:
         psi = fft(omega, dx)
         u = partial(psi, "y")
-        v = partial(psi, "x")
-        omega_t = jnp.dot(jnp.stack([u, v]), jnp.stack([partial(omega, "x"), partial(omega, "y")])) + \
-                nu * laplacian_2d(omega, laplacian_1d_periodic(nx, dx)) 
+        v = -partial(psi, "x")
+
+        omega_t = - (u * partial(omega, dx, "x") - v * partial(omega, dx, "y")) + \
+                nu * laplacian_2d(omega, L) 
         omega += dt * omega_t
-    return 
+    return omega
 
 def main():
     nx = 200
     T = 1
     nu = 0.1
 
-    
     x = np.linspace(0, 2*jnp.pi, nx + 1)
     y = np.linspace(0, 2*jnp.pi, nx + 1)
+
+    dx = 2*jnp.pi / nx
+    dt = 0.0001
+
     # coordinate grid
     X, Y = np.meshgrid(x, y, indexing='ij')
 
@@ -75,8 +88,15 @@ def main():
     norm = Normalize(vmin=0, vmax=1)  # max speed at t=0 is 1
 
     for ax, t0 in zip(axs.flat, (0.0, 0.25, 0.5, T)):
+
         u, v = exact_u(X, Y, t0, nu)
         u, v = np.asarray(u), np.asarray(v)
+
+        # for each t0 adjust the number of nt steps
+        nt = int(round(t0 / dt))
+        dt = T / nt 
+
+        omega = solver(omega, dx, dt, nt, nx, nu)
         speed = np.sqrt(u**2 + v**2)
 
         im = ax.pcolormesh(X, Y, speed, cmap="viridis", norm=norm, shading="auto")
