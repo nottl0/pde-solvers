@@ -13,7 +13,7 @@ def exact_p(x, y, t, nu, rho):
 
 # The exact solution for flow u(u(x, y, t), v(x, y, t)) 
 # when k = 1 and U_0 = 1
-def exact_u(x, y, t, nu):
+def exact_u(x, y, t, nu):     
     # velocity decay
     F = jnp.exp(-2*nu*t)
     u = jnp.sin(x) * jnp.cos(y) * F
@@ -43,12 +43,19 @@ def partial(f, dx, dimension):
         return (jnp.roll(f, -1, 0) - jnp.roll(f, 1, 0)) / (2 * dx)
     raise ValueError("Only x or y dimensions are accepted")
 
-# Because omega is periodic, at the endpoints (because there is no i-1 at 0 and i+1 at n)
-# [[-2 1 0 0 0 ... 1][1 -2 1 0 ... 0 0][0 1 -2 1 0 ... 0] ,..., [1 ... 0 1 -2 0] [1 ... 0 1 -2]]
+# Because omega is periodic for Taylor - Green, at the endpoints (because there is no i-1 at 0 and i+1 at n)
+# [[-2 1 0 0 0 ... 1](<- the 1 just rolls over because its really a neighbor to 0th position),
+# [1 -2 1 0 ... 0 0][0 1 -2 1 0 ... 0] ,..., [1 ... 0 1 -2 0] (the 1 just rolls over ->)[1 ... 0 1 -2]]
 # L is tridiagonal summetrix matrix (wow!) so the difference is valid in both dimensions
 def laplacian_1d_periodic(n, dx):
     return (sparse.eye(n, k=-1) + sparse.eye(n, k=1) - 2*sparse.eye(n)
             + sparse.eye(n, k=n-1) + sparse.eye(n, k=-(n-1))) / dx**2
+
+# -2 1 0 0 1 
+# 1 -2 1 0 0 
+# 0 1 -2 1 0 
+# 0 0 1 -2 1
+# 1 0 0 1 -2
 
 # d²/dy² along axis 0, d²/dx² along axis 1
 def laplacian_2d(omega, L):
@@ -60,12 +67,12 @@ def laplacian_2d(omega, L):
 def solver(omega, dx, dt, nt, nx, nu):
     # laplacian matrix
     L = laplacian_1d_periodic(nx, dx)
-    for _ in nt:
+    for _ in range(nt):
         psi = fft(omega, dx)
-        u = partial(psi, "y")
-        v = -partial(psi, "x")
+        u = partial(psi, dx, "y")
+        v = -partial(psi, dx, "x")
 
-        omega_t = - (u * partial(omega, dx, "x") - v * partial(omega, dx, "y")) + \
+        omega_t = - (u * partial(omega, dx, "x") + v * partial(omega, dx, "y")) + \
                 nu * laplacian_2d(omega, L) 
         omega += dt * omega_t
     return omega
@@ -75,38 +82,58 @@ def main():
     T = 1
     nu = 0.1
 
-    x = np.linspace(0, 2*jnp.pi, nx + 1)
-    y = np.linspace(0, 2*jnp.pi, nx + 1)
+    # Stop at nx - 1 not nx because its periodic and the function u is the same at 0 and 2pi (wrap around)
+    x = np.linspace(0, 2*jnp.pi, nx, endpoint=False)
+    y = np.linspace(0, 2*jnp.pi, nx, endpoint=False)
 
     dx = 2*jnp.pi / nx
     dt = 0.0001
 
     # coordinate grid
-    X, Y = np.meshgrid(x, y, indexing='ij')
+    # arrays have shape (ny, nx), with u[j, i] at (x[i], y[j])
+    X, Y = np.meshgrid(x, y)
 
-    fig, axs = plt.subplots(2, 2, figsize=(10, 9), sharex=True, sharey=True)
+    times = [0.0, 0.25, 0.5, T]
+    fig, axs = plt.subplots(2, len(times), figsize=(16, 8.5),
+                            sharex=True, sharey=True)
     norm = Normalize(vmin=0, vmax=1)  # max speed at t=0 is 1
 
-    for ax, t0 in zip(axs.flat, (0.0, 0.25, 0.5, T)):
+    # initial condition
+    u_init, v_init = exact_u(X, Y, 0, nu)
+    omega_init = partial(v_init, dx, "x") - partial(u_init, dx, "y")
+            
 
+    for col, t0 in enumerate(times):
+        
         u, v = exact_u(X, Y, t0, nu)
         u, v = np.asarray(u), np.asarray(v)
-
-        # for each t0 adjust the number of nt steps
-        nt = int(round(t0 / dt))
-        dt = T / nt 
-
-        omega = solver(omega, dx, dt, nt, nx, nu)
         speed = np.sqrt(u**2 + v**2)
 
-        im = ax.pcolormesh(X, Y, speed, cmap="viridis", norm=norm, shading="auto")
-        ax.streamplot(X, Y, u, v, color='b')
-        ax.set_title(f"t = {t0}")
-        ax.set_aspect("equal")
+        # for each t0 adjust the number of nt steps
+        if t0 == 0:
+            omega = omega_init
+        else:
+            nt = int(round(t0 / dt))
+            dt = t0 / nt 
+            omega = solver(omega_init, dx, dt, nt, nx, nu)
+        psi = fft(omega, dx)
+        u_estimated = partial(psi, dx, "y")
+        v_estimated = -partial(psi, dx, "x")
+        speed_estimated = np.sqrt(u_estimated**2 + v_estimated**2)
+
+        print(f"t={t0}: max|speed_num - speed_ex| = {np.abs(speed_estimated - speed).max():.2e}")
+
+        for row, (u, v, label) in enumerate([(u, v, "analytical"),
+                                             (u_estimated, v_estimated, "numerical")]):
+            ax = axs[row, col]
+            speed = np.sqrt(u**2 + v**2)
+            im = ax.pcolormesh(X, Y, speed, cmap="viridis", norm=norm, shading="auto")
+            ax.streamplot(x, y, u, v, color="b")
+            ax.set_title(f"{label}, t = {t0}")
+            ax.set_aspect("equal")
 
     fig.colorbar(im, ax=axs, label="speed")
-    fig.savefig("../assets/2D/Taylor-Green flow.png", dpi=300, bbox_inches="tight")
-    plt.close(fig)
+    fig.savefig("../assets/2D/Taylor-Green_flow_solver.png", dpi=300, bbox_inches="tight")
     plt.show()
 
 if __name__ == "__main__":
