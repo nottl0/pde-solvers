@@ -1,0 +1,11 @@
+seed: 42
+dtype: float32
+layer_nodes: [3, 32, 32, 32, 1]
+learning_rate: 1.0e-3
+nu: 0.1
+t_max: 1.0
+batch_size: 256
+num_train_steps: 10000
+w_pde: 1.0
+w_ic: 10.0
+w_bc: 10.0
